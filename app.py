@@ -1,4 +1,5 @@
 """Local application reliability demonstration. Python 3.10+, standard library."""
+import os
 import collections
 import json
 import math
@@ -19,7 +20,7 @@ SAMPLES = collections.deque(maxlen=2000)
 HISTORY = collections.deque(maxlen=180)
 STATE = {"algorithm": "adaptive", "cursor": 0, "load": False, "total": 0,
          "failed": 0, "load_rate": 8}
-PORT = 8765
+PORT = int(os.environ.get("PORT", "8765"))
 
 
 def event(kind, message):
@@ -231,7 +232,7 @@ def main():
             server = ThreadingHTTPServer(("127.0.0.1", PORT + 1 + s["id"]), Backend)
             server.index = s["id"]
             instances.append(server)
-        dashboard = ThreadingHTTPServer(("127.0.0.1", PORT), Dashboard)
+        dashboard = ThreadingHTTPServer(("0.0.0.0", PORT), Dashboard)
     except OSError as exc:
         for server in instances:
             server.server_close()
